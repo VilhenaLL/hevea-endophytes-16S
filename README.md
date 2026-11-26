@@ -1,6 +1,6 @@
 # 16S rRNA phylogeny of endophytic bacteria from rubber tree (*Hevea brasiliensis*)
 
-Code used for the 16S rRNA gene phylogeny in the manuscript *"Endophytic* Bacillus *spp. isolates for the biological control of* Meloidogyne javanica *and the promotion of soybean growth"* (submitted to *Journal of Phytopathology*): identification of 63 endophytic bacteria isolated from rubber tree in the Brazilian Amazon, against 79 type strains.
+Code used for the 16S rRNA gene phylogeny in the manuscript "Endophytic *Bacillus* spp. isolates for the biological control of *Meloidogyne javanica* and the promotion of soybean growth" (in preparation for *Journal of Phytopathology*): identification of 63 endophytic bacteria isolated from rubber tree in the Brazilian Amazon, against 79 type strains.
 
 The 16S rRNA gene sequences of the isolates are deposited in GenBank under accession numbers [XXXXXXXX–XXXXXXXX].
 
