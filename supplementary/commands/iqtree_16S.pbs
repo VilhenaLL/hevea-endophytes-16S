@@ -1,0 +1,85 @@
+#!/bin/bash
+# ---------------------------------------------------------------------------
+# iqtree_16S.pbs — maximum-likelihood tree of the 16S rRNA gene (IQ-TREE 2.3.5)
+#
+# Job script for a PBS/Torque cluster (queue high_mem). Cluster paths and the
+# e-mail address are placeholders: replace them before submitting.
+#
+# Analysis (the 16S alignment is small, so the full method is affordable):
+#   - ModelFinder selects the substitution model (-m MFP, BIC criterion);
+#     for this alignment the selected model was TIM3+F+I+R3;
+#   - 10 independent maximum-likelihood searches (--runs 10); the one with the
+#     highest likelihood is kept;
+#   - branch support from 1,000 classic NON-parametric bootstrap replicates
+#     (-b 1000), the most conservative standard, and 1,000 SH-aLRT replicates
+#     (-alrt 1000);
+#   - tree rooted with the outgroup (Thermotoga maritima).
+#
+# Cluster notes:
+#   - 32 GB of memory: the high_mem queue requires at least 25 GB per job
+#     (resources_min.mem), although IQ-TREE uses only ~10 MB here;
+#   - walltime 240 h: classic bootstrap in a single process takes days.
+#   - The run used in the paper was launched with -T 16 (see the IQ-TREE log,
+#     arvore_16S_normal.log); to reproduce it exactly, use -T 16 and the same
+#     --seed. -T 4 gives practically the same speed with this alignment.
+#
+# Input (only one): alinhamento_16S_143_mafft_aparadofinal.fasta
+# Main outputs (prefix arvore_16S_normal):
+#   arvore_16S_normal.treefile  -> final tree, "SH-aLRT/bootstrap" support at the nodes
+#   arvore_16S_normal.contree   -> bootstrap consensus tree
+#   arvore_16S_normal.boottrees -> the 1,000 bootstrap trees
+#   arvore_16S_normal.iqtree    -> report (selected model, log-likelihood)
+#   arvore_16S_normal.log       -> full log of the run
+# PBS logs: folder logs/ (iqtree_16S.out and iqtree_16S.err)
+#
+# How to use:
+#   cd /path/to/16S_phylogeny
+#   qsub iqtree_16S.pbs
+#   qstat -u <user>                   # follow the job
+# To follow the bootstrap: grep -c "START BOOTSTRAP" arvore_16S_normal.log
+# ---------------------------------------------------------------------------
+
+#PBS -N iqtree_16S
+#PBS -q high_mem
+#PBS -l nodes=1:ppn=16,mem=32gb,walltime=240:00:00
+#PBS -o /path/to/16S_phylogeny/logs/iqtree_16S.out
+#PBS -e /path/to/16S_phylogeny/logs/iqtree_16S.err
+#PBS -m abe
+#PBS -M <your_email>
+
+# working folder (where the alignment and the logs folder are)
+cd /path/to/16S_phylogeny
+
+echo ">>> Loading the IQ-TREE module..."
+source /etc/profile.d/modules.sh
+module purge
+module load iqtree/2.3.5
+iqtree2 --version | head -1
+
+# check that the alignment is in the folder before starting
+ALIGNMENT="alinhamento_16S_143_mafft_aparadofinal.fasta"
+if [ ! -s "$ALIGNMENT" ]; then
+    echo "ERROR: $ALIGNMENT not found in $(pwd)"; exit 1
+fi
+
+echo ">>> Starting the tree with IQ-TREE2..."
+iqtree2 -s "$ALIGNMENT" \
+        -m MFP \
+        --runs 10 \
+        -b 1000 \
+        -alrt 1000 \
+        -o Thermotoga_maritima_MSB8_T_M21774.1 \
+        -T 16 \
+        --seed 20261002 \
+        --prefix arvore_16S_normal
+
+# -m MFP        : ModelFinder selects the best model (BIC) and then builds the tree
+# --runs 10     : 10 independent searches; the one with the highest likelihood is kept
+# -b 1000       : 1,000 classic non-parametric bootstrap replicates
+# -alrt 1000    : 1,000 SH-aLRT replicates
+# -o ...        : outgroup used to root the tree
+# -T 16         : 16 threads, as in the run used in the paper
+# --seed        : fixed seed, so that the result is reproducible
+# --prefix      : base name of all output files
+
+echo "===== IQ-TREE FINISHED ====="
